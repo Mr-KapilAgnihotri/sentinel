@@ -1,0 +1,30 @@
+# Hooks run automatically on every `git commit`. If any fails, the commit is stopped.
+repos:
+  # General hygiene checks maintained by the pre-commit project
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0 # version pin; `autoupdate` will refresh it
+    hooks:
+      - id: trailing-whitespace # strips spaces at line ends
+      - id: end-of-file-fixer # ensures files end with exactly one newline
+      - id: check-yaml # YAML files must parse
+      - id: check-toml # TOML files must parse
+      - id: check-added-large-files # blocks accidental huge files (datasets, models)
+      - id: detect-private-key # blocks committed private keys
+
+  # Ruff, run as an official pre-commit hook
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff # the linter
+        args: [--fix] # auto-fix what it safely can
+      - id: ruff-format # the formatter
+
+  # Mypy, run from OUR environment so it can see our installed libraries
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: unsupported # "use the command as-is"; older versions call this `system`
+        types: [python] # only trigger when Python files change
+        pass_filenames: false # check the whole project, as configured in pyproject

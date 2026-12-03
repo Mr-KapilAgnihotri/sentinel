@@ -31,3 +31,37 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
+
+# ---------- Ruff: linter + formatter ----------
+[tool.ruff]
+line-length = 100            # max characters per line (default 88; 100 suits modern screens)
+target-version = "py312"     # allow Python 3.12 syntax, flag older patterns
+src = ["src", "apps", "tests"]  # where our own code lives (affects import sorting)
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle: basic style errors and warnings
+  "F",        # pyflakes: unused imports/variables, undefined names
+  "I",        # isort: imports sorted and grouped consistently
+  "B",        # flake8-bugbear: common bug patterns
+  "UP",       # pyupgrade: use modern Python syntax
+  "SIM",      # simplify: needlessly complex code
+  "ASYNC",    # mistakes in async code (crucial for FastAPI)
+  "RUF",      # ruff's own extra rules
+]
+
+[tool.ruff.format]
+quote-style = "double"       # always "double" quotes
+
+# ---------- Mypy: static type checking ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true                # strictest mode: every function must be fully typed
+files = ["src", "tests"]     # what `uv run mypy` checks
+plugins = ["pydantic.mypy"]  # teaches mypy how Pydantic models work
+
+# ---------- Pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]        # look for tests here only
+asyncio_mode = "auto"        # async test functions run automatically
+addopts = "-ra -q"           # -ra: summary of skips/failures; -q: quieter output
