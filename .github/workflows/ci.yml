@@ -1,0 +1,20 @@
+name: CI # name shown in GitHub's Actions tab
+
+on: # WHEN it runs
+  push:
+    branches: [main] # every push to main
+  pull_request: # every pull request
+
+jobs:
+  quality: # one job named "quality"
+    runs-on: ubuntu-latest # a fresh Linux machine from GitHub, every run
+    steps:
+      - uses: actions/checkout@v5 # download your repository's code
+      - uses: astral-sh/setup-uv@v6 # install uv (reads .python-version for Python)
+        with:
+          enable-cache: true # cache packages, so later runs are faster
+      - run: uv sync --locked # install exactly from uv.lock; fail if the lock is stale
+      - run: uv run ruff check . # lint
+      - run: uv run ruff format --check . # verify formatting (check only, never modify)
+      - run: uv run mypy # type-check
+      - run: uv run pytest # run tests
