@@ -12,3 +12,12 @@ wheels/
 __pycache__/
 *.db
 .mypy_cache/
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
