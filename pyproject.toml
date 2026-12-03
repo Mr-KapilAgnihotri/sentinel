@@ -57,11 +57,13 @@ quote-style = "double"       # always "double" quotes
 [tool.mypy]
 python_version = "3.12"
 strict = true                # strictest mode: every function must be fully typed
-files = ["src", "tests"]     # what `uv run mypy` checks
+files = ["src", "apps", "tests"]     # what `uv run mypy` checks and also checks demo shop
+mypy_path = "apps"                    # lets mypy resolve `import demo_shop
 plugins = ["pydantic.mypy"]  # teaches mypy how Pydantic models work
 
 # ---------- Pytest ----------
 [tool.pytest.ini_options]
 testpaths = ["tests"]        # look for tests here only
+pythonpath = ["apps"]        # lets tests `import demo_shop
 asyncio_mode = "auto"        # async test functions run automatically
 addopts = "-ra -q"           # -ra: summary of skips/failures; -q: quieter output
