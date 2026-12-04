@@ -1,0 +1,48 @@
+"""Demo shop API: the service Sentinel will monitor and debug."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlmodel import Session, select
+
+from demo_shop.db import engine, get_session, init_db
+from demo_shop.models import Product, ProductRead
+from demo_shop.seed import seed
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Code before `yield` runs at startup; code after it runs at shutdown."""
+    init_db()
+    with Session(engine) as session:
+        seed(session)
+    yield
+
+
+app = FastAPI(title="Demo Shop", version="0.1.0", lifespan=lifespan)
+
+# A reusable type meaning "a Session, provided by get_session".
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Liveness check: monitoring systems call this to see if the service is up."""
+    return {"status": "ok"}
+
+
+@app.get("/products", response_model=list[ProductRead])
+def list_products(session: SessionDep) -> list[Product]:
+    """Return the full catalogue."""
+    return list(session.exec(select(Product)).all())
+
+
+@app.get("/products/{product_id}", response_model=ProductRead)
+def get_product(product_id: int, session: SessionDep) -> Product:
+    """Return one product, or 404 if it doesn't exist."""
+    product = session.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
