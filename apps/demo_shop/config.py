@@ -10,5 +10,13 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./demo_shop.db"  # default: a local SQLite file
 
+    # Planted bugs to switch on, comma-separated, e.g. "missing_product_crash"
+    active_bugs: str = ""
+
+    @property
+    def active_bug_ids(self) -> frozenset[str]:
+        """The active bug ids as a set, ignoring spaces and empty entries."""
+        return frozenset(bug.strip() for bug in self.active_bugs.split(",") if bug.strip())
+
 
 settings = Settings()  # one shared instance, created when the module is imported
