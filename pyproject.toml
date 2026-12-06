@@ -67,3 +67,4 @@ testpaths = ["tests"]        # look for tests here only
 pythonpath = ["apps"]        # lets tests `import demo_shop
 asyncio_mode = "auto"        # async test functions run automatically
 addopts = "-ra -q"           # -ra: summary of skips/failures; -q: quieter output
+asyncio_default_fixture_loop_scope = "function"
