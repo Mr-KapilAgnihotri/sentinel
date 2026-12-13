@@ -11,6 +11,8 @@ from demo_shop.config import settings
 from demo_shop.db import get_session
 from demo_shop.main import app
 from demo_shop.seed import seed
+from sentinel.api.main import app as sentinel_app
+from sentinel.core.db import get_session as sentinel_get_session
 
 
 @pytest.fixture
@@ -39,3 +41,20 @@ def client() -> Iterator[TestClient]:
 def no_active_bugs(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every test starts with all planted bugs OFF, whatever my .env says."""
     monkeypatch.setattr(settings, "active_bugs", "")
+
+
+@pytest.fixture
+def sentinel_client() -> Iterator[TestClient]:
+    """A test client for Sentinel's API, with its own in-memory database."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    SQLModel.metadata.create_all(engine)
+
+    def get_test_session() -> Iterator[Session]:
+        with Session(engine) as session:
+            yield session
+
+    sentinel_app.dependency_overrides[sentinel_get_session] = get_test_session
+    yield TestClient(sentinel_app)
+    sentinel_app.dependency_overrides.clear()
