@@ -4,9 +4,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlmodel import Session, select
 
+from demo_shop import reporter
 from demo_shop.db import engine, get_session, init_db
 from demo_shop.models import OrderCreate, OrderRead, Product, ProductRead
 from demo_shop.seed import seed
@@ -26,6 +28,13 @@ app = FastAPI(title="Demo Shop", version="0.1.0", lifespan=lifespan)
 
 # A reusable type meaning "a Session, provided by get_session".
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """Last line of defence: report any unhandled crash to Sentinel, then answer 500."""
+    await reporter.report(exc, request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 @app.get("/health")
