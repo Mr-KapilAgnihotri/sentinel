@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     # Planted bugs to switch on, comma-separated, e.g. "missing_product_crash"
     active_bugs: str = ""
 
+    # Where to report crashes, e.g. "http://127.0.0.1:8000". Empty = reporting off.
+    sentinel_url: str = ""
+    environment: str = "local"  # which deployment this is: local, staging, production
+
     @property
     def active_bug_ids(self) -> frozenset[str]:
         """The active bug ids as a set, ignoring spaces and empty entries."""
