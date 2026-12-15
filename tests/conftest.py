@@ -38,9 +38,10 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(autouse=True)
-def no_active_bugs(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every test starts with all planted bugs OFF, whatever my .env says."""
+def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test starts with bugs OFF and reporting OFF, whatever my .env says."""
     monkeypatch.setattr(settings, "active_bugs", "")
+    monkeypatch.setattr(settings, "sentinel_url", "")
 
 
 @pytest.fixture
