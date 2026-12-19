@@ -27,7 +27,11 @@ def calculate_discount(subtotal: Decimal, code: str | None) -> Decimal:
         code = cast(str, code).upper()
     if code is None:
         return ZERO
-    rate = DISCOUNT_CODES.get(code.upper())
+    if bugs.is_active("discount_unknown_code_keyerror"):
+        # PLANTED BUG: indexing with [] instead of .get(), so an unknown code raises KeyError.
+        rate: Decimal | None = DISCOUNT_CODES[code.upper()]
+    else:
+        rate = DISCOUNT_CODES.get(code.upper())
     if rate is None:
         raise OrderError(f"Unknown discount code: {code}")
     if bugs.is_active("discount_float_rounding"):
@@ -51,7 +55,11 @@ def place_order(session: Session, order_in: OrderCreate) -> OrderRead:
         if product.stock < item.quantity:
             raise OrderError(f"Not enough stock for {product.name}")
         product.stock -= item.quantity
-        subtotal += product.price * item.quantity
+        if bugs.is_active("subtotal_float_mixing"):
+            # PLANTED BUG: mixes a float into Decimal arithmetic, which Python refuses.
+            subtotal += cast(Decimal, float(product.price) * item.quantity)
+        else:
+            subtotal += product.price * item.quantity
         reserved.append((item.product_id, item.quantity, product.price))
 
     discount = calculate_discount(subtotal, order_in.discount_code)

@@ -11,6 +11,8 @@ KNOWN_BUGS = frozenset(
         "missing_product_crash",
         "discount_code_none_crash",
         "discount_float_rounding",
+        "discount_unknown_code_keyerror",
+        "subtotal_float_mixing",
     }
 )
 
