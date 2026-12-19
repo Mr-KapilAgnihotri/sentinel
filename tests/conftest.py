@@ -1,12 +1,14 @@
 """Shared test fixtures."""
 
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
+from demo_shop import reporter
 from demo_shop.config import settings
 from demo_shop.db import get_session
 from demo_shop.main import app
@@ -59,3 +61,17 @@ def sentinel_client() -> Iterator[TestClient]:
     sentinel_app.dependency_overrides[sentinel_get_session] = get_test_session
     yield TestClient(sentinel_app)
     sentinel_app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def sent_alerts(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """Switch reporting on, but capture alerts in a list instead of sending them."""
+    sent: list[dict[str, Any]] = []
+
+    async def fake_send_alert(payload: dict[str, Any]) -> bool:
+        sent.append(payload)
+        return True
+
+    monkeypatch.setattr(settings, "sentinel_url", "http://sentinel.test")
+    monkeypatch.setattr(reporter, "send_alert", fake_send_alert)
+    return sent
