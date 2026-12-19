@@ -1,0 +1,31 @@
+id: discount_code_none_crash
+title: Orders without a discount code crash
+difficulty: easy
+
+trigger:
+  method: POST
+  path: /orders
+  body:
+    items:
+      - product_id: 1
+        quantity: 1
+
+symptom:
+  status_code: 500
+  healthy_status_code: 201
+  error_type: AttributeError
+  crash_site:
+    file: apps/demo_shop/services.py
+    function: calculate_discount
+
+ground_truth:
+  root_cause_location:
+    file: apps/demo_shop/services.py
+    function: calculate_discount
+  root_cause: >-
+    discount_code is optional (str | None), but calculate_discount calls .upper() on it
+    before checking for None, so orders without a code raise AttributeError.
+  fix: >-
+    Check `if code is None: return ZERO` before calling code.upper(); never call
+    string methods on a value that may be None.
+  keywords: [None, upper, discount_code, optional]

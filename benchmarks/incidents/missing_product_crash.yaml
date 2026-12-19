@@ -1,0 +1,31 @@
+id: missing_product_crash
+title: Ordering an unknown product crashes checkout
+difficulty: easy
+
+trigger:
+  method: POST
+  path: /orders
+  body:
+    items:
+      - product_id: 999
+        quantity: 1
+
+symptom:
+  status_code: 500
+  healthy_status_code: 400
+  error_type: AttributeError
+  crash_site:
+    file: apps/demo_shop/services.py
+    function: place_order
+
+ground_truth:
+  root_cause_location:
+    file: apps/demo_shop/services.py
+    function: place_order
+  root_cause: >-
+    session.get() returns None when no product has the requested id, but place_order
+    carries on and reads product.stock, so None.stock raises AttributeError.
+  fix: >-
+    Immediately after session.get(), check `if product is None` and raise
+    OrderError("Product ... does not exist"), which the route turns into a 400.
+  keywords: [None, session.get, product.stock, does not exist]

@@ -1,0 +1,34 @@
+id: discount_float_rounding
+title: Discounted orders fail with a validation error
+difficulty: hard
+
+trigger:
+  method: POST
+  path: /orders
+  body:
+    items:
+      - product_id: 1
+        quantity: 1
+    discount_code: WELCOME10
+
+symptom:
+  status_code: 500
+  healthy_status_code: 201
+  error_type: ValidationError
+  crash_site:
+    file: apps/demo_shop/services.py
+    function: _to_read
+
+ground_truth:
+  root_cause_location:
+    file: apps/demo_shop/services.py
+    function: calculate_discount
+  root_cause: >-
+    calculate_discount computes the discount with float arithmetic and never rounds it,
+    producing a Decimal with dozens of decimal places. The error only surfaces later, in
+    _to_read, when OrderRead rejects money with more than 2 decimal places. The crash
+    site is not the root cause.
+  fix: >-
+    Keep money in Decimal end to end and round with
+    (subtotal * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP); never convert to float.
+  keywords: [float, Decimal, quantize, decimal places, rounding]

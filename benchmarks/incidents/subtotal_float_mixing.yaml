@@ -1,0 +1,30 @@
+id: subtotal_float_mixing
+title: Every order crashes while adding up the subtotal
+difficulty: medium
+
+trigger:
+  method: POST
+  path: /orders
+  body:
+    items:
+      - product_id: 2
+        quantity: 2
+
+symptom:
+  status_code: 500
+  healthy_status_code: 201
+  error_type: TypeError
+  crash_site:
+    file: apps/demo_shop/services.py
+    function: place_order
+
+ground_truth:
+  root_cause_location:
+    file: apps/demo_shop/services.py
+    function: place_order
+  root_cause: >-
+    The line total is converted to float (float(product.price) * quantity) and added to a
+    Decimal subtotal. Python refuses to mix Decimal and float, raising TypeError.
+  fix: >-
+    Keep the arithmetic in Decimal: subtotal += product.price * item.quantity.
+  keywords: [float, Decimal, TypeError, subtotal]

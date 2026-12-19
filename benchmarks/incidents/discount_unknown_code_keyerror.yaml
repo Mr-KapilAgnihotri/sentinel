@@ -1,0 +1,32 @@
+id: discount_unknown_code_keyerror
+title: An unknown discount code crashes instead of being rejected
+difficulty: easy
+
+trigger:
+  method: POST
+  path: /orders
+  body:
+    items:
+      - product_id: 1
+        quantity: 1
+    discount_code: NOTREAL
+
+symptom:
+  status_code: 500
+  healthy_status_code: 400
+  error_type: KeyError
+  crash_site:
+    file: apps/demo_shop/services.py
+    function: calculate_discount
+
+ground_truth:
+  root_cause_location:
+    file: apps/demo_shop/services.py
+    function: calculate_discount
+  root_cause: >-
+    The discount rate is read with DISCOUNT_CODES[code.upper()], which raises KeyError for a
+    code that is not in the dictionary, instead of reporting an unknown code to the customer.
+  fix: >-
+    Use DISCOUNT_CODES.get(code.upper()) and, when it returns None, raise
+    OrderError("Unknown discount code ...") so the customer gets a 400.
+  keywords: [KeyError, DISCOUNT_CODES, .get, unknown discount code]
